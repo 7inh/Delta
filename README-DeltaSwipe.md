@@ -30,8 +30,10 @@ Kiến trúc (đều nằm ở app target, không đụng core/save/ROM):
 Lưu ý upstream đã vá khi build với Xcode 27:
 
 - `Sources/Paywalls/PaywallColor.swift` (RevenueCat 5.8.0) lỗi synthesized memberwise init với Swift 6.2 → nâng pin `purchases-ios-spm` lên **5.91.0** trong `project.pbxproj`
-- `Cores/SNESDeltaCore/snes9x/conffile.{h,cpp}` comparator thiếu `const` với libc++ mới → đã thêm `const`
-- Deployment target các Pods/subproject < 15.0 bị Xcode 27 từ chối → đã bump lên 15.0 (chỉ working tree; nếu `pod install` lại, nhớ `post_install` trong `Podfile` set 15.0)
+- `Cores/SNESDeltaCore/snes9x/conffile.{h,cpp}` comparator thiếu `const` với libc++ mới → thêm `const`
+- Deployment target các subproject < 15.0 bị Xcode 27 từ chối → bump lên 15.0 (nếu `pod install` lại, nhớ `post_install` trong `Podfile` set 15.0)
+
+Hai vá trên nằm trong submodule lồng của upstream (không push được) → chạy lại sau mỗi lần clone/update submodule: `Scripts/apply-xcode27-patches.sh`
 
 ## Build cho device thật (sideload)
 
@@ -52,7 +54,8 @@ git checkout swipe-controls
 
 # Submodule dùng URL SSH — đổi sang HTTPS rồi init
 git config url."https://github.com/".insteadOf "git@github.com:"
-git submodule update --init --recursive
+# Init submodule (bỏ qua visualboyadvance-m/dependencies ~1 GB lib Windows) + vá Xcode 27
+Scripts/apply-xcode27-patches.sh --init
 
 # LFS assets (skin hình, v.v.)
 git lfs install
